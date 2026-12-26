@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 2s
+  scrape_timeout: 1s
+  evaluation_interval: 2s
+rule_files:
+  - /etc/prometheus/rules.yml
+scrape_configs:
+  - job_name: cloudscope
+    static_configs:
+      - targets: [console:8080]
+        labels:
+          service: console
+      - targets: [worker:8080]
+        labels:
+          service: worker

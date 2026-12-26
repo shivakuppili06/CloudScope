@@ -1,0 +1,37 @@
+groups:
+  - name: container_metrics
+    rules:
+      - record: cloudscope_cpu_percent
+        expr: 100 * rate(cloudscope_cpu_seconds_total[12s]) / cloudscope_cpu_limit_cores
+      - record: cloudscope_memory_percent
+        expr: 100 * cloudscope_memory_bytes / cloudscope_memory_limit_bytes
+      - record: cloudscope_disk_percent
+        expr: 100 * cloudscope_disk_used_bytes / cloudscope_disk_total_bytes
+      - record: cloudscope_io_bytes_per_second
+        expr: rate(cloudscope_io_bytes_total[12s])
+  - name: local_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job="cloudscope"} == 0
+        for: 4s
+        labels: {severity: critical}
+        annotations:
+          summary: "Health checks have failed for 4 seconds. Check the container and its logs."
+      - alert: HighCPU
+        expr: cloudscope_cpu_percent > 80
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: "CPU exceeded 80% of its quota for 10 seconds."
+      - alert: HighMemory
+        expr: cloudscope_memory_percent > 85
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Memory exceeded 85% of the container limit for 30 seconds."
+      - alert: DiskPressure
+        expr: max(cloudscope_disk_percent) > 90
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "The shared Docker filesystem exceeded 90% usage for 30 seconds."

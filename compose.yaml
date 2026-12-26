@@ -1,0 +1,12 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      CLOUDSCOPE_MODE: demo
+      AWS_EC2_METADATA_DISABLED: "true"
+    volumes:
+      - snapshots:/app/data
+volumes:
+  snapshots:

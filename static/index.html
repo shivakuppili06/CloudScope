@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101c33" />
+    <title>CloudScope · Infrastructure overview</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <button id="shade" aria-label="Dismiss menu"></button>
+    <aside id="sidebar">
+      <a class="brand" href="#overview"
+        ><img src="/mark.svg" width="39" height="36" alt="" />CloudScope</a
+      >
+      <nav aria-label="Main navigation">
+        <div class="nav-label">Workspace</div>
+        <a href="#overview" data-view="overview"><i data-icon="grid"></i>Overview</a>
+        <a href="#findings" data-view="findings"
+          ><i data-icon="alert"></i>Findings<span id="count"></span
+        ></a>
+        <a href="#resources" data-view="resources"><i data-icon="layers"></i>Resources</a>
+        <a href="#history" data-view="history"><i data-icon="history"></i>Scan history</a>
+        <button data-action="live"><i data-icon="chip"></i>Live containers</button>
+        <div class="nav-label">Reference</div>
+        <button id="lab" data-action="lab" hidden><i data-icon="flask"></i>Demo scenarios</button>
+        <a href="#checks" data-view="checks"><i data-icon="book"></i>Check library</a>
+        <button data-action="guide"><i data-icon="help"></i>Setup guide</button>
+      </nav>
+      <div class="side-end">
+        <img src="/grid.svg" alt="" />
+        <div class="read-only">
+          <i data-icon="shield"></i>
+          <div>Read-only access<small>Scans never modify AWS</small></div>
+        </div>
+      </div>
+    </aside>
+    <div class="shell">
+      <header>
+        <button class="icon-btn" id="menu" data-action="menu" aria-label="Toggle navigation">
+          <i data-icon="menu"></i>
+        </button>
+        <button class="search" data-action="search">
+          <i data-icon="search"></i><span>Search resources...</span><kbd>Ctrl K</kbd>
+        </button>
+        <div class="spacer"></div>
+        <button id="mode" data-action="guide"></button>
+        <button class="icon-btn" data-action="alerts" id="bell" aria-label="Critical alerts">
+          <i data-icon="bell"></i>
+        </button>
+        <span class="divider"></span>
+        <button class="account" data-action="account">
+          <svg viewBox="0 0 42 28" width="38" height="29" aria-label="AWS" role="img">
+            <text
+              x="2"
+              y="17"
+              font-family="Arial,sans-serif"
+              font-size="23"
+              letter-spacing="-.9"
+              fill="#243146"
+            >
+              aws
+            </text>
+            <path
+              d="M2 19Q19 32 37 20M32 20l6-1-2 5"
+              stroke="#f90"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span id="account"></span><i data-icon="down"></i>
+        </button>
+      </header>
+      <main>
+        <div class="heading">
+          <div>
+            <h1 id="title">Infrastructure overview</h1>
+            <div id="last">Loading scan history…</div>
+          </div>
+          <div class="actions">
+            <label class="select"
+              ><i data-icon="globe"></i
+              ><select id="region" aria-label="Region"></select
+              ><i data-icon="down"></i
+            ></label>
+            <button id="run" class="primary" data-action="run" disabled>
+              <i data-icon="refresh"></i>Run scan
+            </button>
+          </div>
+        </div>
+        <div id="notice"></div>
+        <div id="content"></div>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status"></div>
+    <noscript>Enable JavaScript to use the CloudScope dashboard.</noscript>
+  </body>
+</html>

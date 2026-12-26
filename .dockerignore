@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!app.py
+!cloudscope/
+!cloudscope/*.py
+!static/
+!static/*
+.pytest_cache/
+.ruff_cache/
+.test-tools/
+.venv/
+**/__pycache__/
+**/*.pyc

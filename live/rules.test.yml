@@ -1,0 +1,74 @@
+rule_files: [rules.yml]
+evaluation_interval: 2s
+group_eval_order: [container_metrics, local_alerts]
+tests:
+  - name: Sustained memory and disk pressure with recovery
+    interval: 2s
+    input_series:
+      - series: 'cloudscope_memory_bytes{job="cloudscope",service="worker"}'
+        values: '86x16 74x5'
+      - series: 'cloudscope_memory_limit_bytes{job="cloudscope",service="worker"}'
+        values: '100x22'
+      - series: 'cloudscope_disk_used_bytes{job="cloudscope",service="console"}'
+        values: '95x16 75x5'
+      - series: 'cloudscope_disk_total_bytes{job="cloudscope",service="console"}'
+        values: '100x22'
+    alert_rule_test:
+      - eval_time: 28s
+        alertname: HighMemory
+        exp_alerts: []
+      - eval_time: 28s
+        alertname: DiskPressure
+        exp_alerts: []
+      - eval_time: 32s
+        alertname: HighMemory
+        exp_alerts:
+          - exp_labels: {job: cloudscope, service: worker, severity: warning}
+            exp_annotations:
+              summary: "Memory exceeded 85% of the container limit for 30 seconds."
+      - eval_time: 32s
+        alertname: DiskPressure
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "The shared Docker filesystem exceeded 90% usage for 30 seconds."
+      - eval_time: 38s
+        alertname: HighMemory
+        exp_alerts: []
+      - eval_time: 38s
+        alertname: DiskPressure
+        exp_alerts: []
+  - name: CPU and worker outage with recovery
+    interval: 2s
+    input_series:
+      - series: 'up{job="cloudscope",service="worker"}'
+        values: '1x10 0x4 1x7'
+      - series: 'cloudscope_cpu_seconds_total{job="cloudscope",service="worker"}'
+        values: '0+1x10 10x12'
+      - series: 'cloudscope_cpu_limit_cores{job="cloudscope",service="worker"}'
+        values: '0.5x22'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: HighCPU
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: HighCPU
+        exp_alerts:
+          - exp_labels: {job: cloudscope, service: worker, severity: warning}
+            exp_annotations:
+              summary: "CPU exceeded 80% of its quota for 10 seconds."
+      - eval_time: 24s
+        alertname: ServiceDown
+        exp_alerts: []
+      - eval_time: 28s
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: {job: cloudscope, service: worker, severity: critical}
+            exp_annotations:
+              summary: "Health checks have failed for 4 seconds. Check the container and its logs."
+      - eval_time: 38s
+        alertname: HighCPU
+        exp_alerts: []
+      - eval_time: 38s
+        alertname: ServiceDown
+        exp_alerts: []
